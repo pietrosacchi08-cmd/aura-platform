@@ -26,6 +26,7 @@ import {
   type ServiceDetails,
 } from "../data/serviceDetails";
 import { ServiceDetailsPanel, ServiceRequestModal } from "../components/service-modals";
+import { LuxuryPreloader } from "../components/LuxuryPreloader";
 import { formatEUR } from "../lib/format";
 import {
   archiveRequestsForVilla,
@@ -933,6 +934,7 @@ function Home() {
           } as React.CSSProperties
         }
       >
+        <LuxuryPreloader />
         <AppGate onGuestEnter={handleGuestEnter} onStaffEnter={handleStaffEnter} />
         <Footer />
       </div>
@@ -949,6 +951,7 @@ function Home() {
         } as React.CSSProperties
       }
     >
+      <LuxuryPreloader />
       <Header
         onConcludeStay={handleConcludeStay}
         mode={mode}
