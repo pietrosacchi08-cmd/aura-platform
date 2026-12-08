@@ -13,7 +13,6 @@ import {
   revenueConfig,
   splitRequestAmounts,
   staffAccess,
-  subscriptionPrice,
   toCsv,
   type ConciergeService,
 } from "../data/config";
@@ -152,7 +151,7 @@ interface GuestRequest {
 // Display labels only — the internal status values below never change.
 const GUEST_REQUEST_LABELS: Record<GuestRequestStatus, string> = {
   received: "Pendente",
-  in_progress: "Pendente",
+  in_progress: "In corso",
   confirmed: "Confermata",
   completed: "Completata",
   cancelled: "Cancellata",
@@ -314,24 +313,24 @@ function normalizeSupplier(raw: unknown): Supplier | null {
 const DEMO_SUPPLIERS: Supplier[] = [
   {
     id: "sup-charter",
-    name: "Charter partner",
-    serviceType: "Yacht & Boat Charter",
+    name: "Partner Charter",
+    serviceType: "Yacht e Charter",
     contact: "charter@example.com",
-    notes: "Demo supplier — vetted charter fleet on the coast.",
+    notes: "Fornitore dimostrativo — flotta charter selezionata sulla costa.",
   },
   {
     id: "sup-catering",
-    name: "Catering partner",
-    serviceType: "Private Chef",
+    name: "Partner Catering",
+    serviceType: "Chef Privato",
     contact: "catering@example.com",
-    notes: "Demo supplier — private chef brigade, same-day requests.",
+    notes: "Fornitore dimostrativo — brigata di chef privati, richieste in giornata.",
   },
   {
     id: "sup-transfer",
-    name: "Transfer partner",
-    serviceType: "Chauffeur & Transfers",
+    name: "Partner Transfer",
+    serviceType: "Chauffeur e Transfer",
     contact: "transfers@example.com",
-    notes: "Demo supplier — airport and city transfers, 24/7.",
+    notes: "Fornitore dimostrativo — transfer aeroportuali e urbani, 24/7.",
   },
 ];
 
@@ -349,15 +348,15 @@ function supplierNameById(suppliers: Supplier[], id: string | null): string {
 /** Guest app: only the guest-facing tabs — staff/agency/revenue never mount. */
 const guestTabs: TabDef[] = [
   { id: "concierge", label: "Concierge", icon: "✦" },
-  { id: "services", label: "Services", icon: "❖" },
+  { id: "services", label: "Servizi", icon: "❖" },
   { id: "my-services", label: "I Miei Servizi", icon: "🛒" },
 ];
 
 /** Staff app: the B2B tabs — concierge/services never mount here. */
 const staffTabs: TabDef[] = [
   { id: "staff", label: "Staff", icon: "⚡" },
-  { id: "agency", label: "Agency", icon: "◆" },
-  { id: "revenue", label: "Revenue", icon: "◆" },
+  { id: "agency", label: "Agenzia", icon: "◆" },
+  { id: "revenue", label: "Ricavi", icon: "◆" },
 ];
 
 /** Switcher value meaning "aggregate across the whole portfolio". */
@@ -365,28 +364,28 @@ const ALL_VILLAS = "all";
 
 const tabContent: Record<Tab, TabContent> = {
   concierge: {
-    title: "Luxury Concierge",
-    subtitle: "Your requests, passed to our staff",
+    title: "Concierge",
+    subtitle: "Le tue richieste, affidate al nostro staff",
   },
   services: {
-    title: "Concierge Services",
-    subtitle: "Curated Services Marketplace",
+    title: "Servizi Concierge",
+    subtitle: "Il catalogo dei servizi della villa",
   },
   "my-services": {
     title: "I Miei Servizi",
-    subtitle: "Your stay, in one place",
+    subtitle: "Il tuo soggiorno, in un unico posto",
   },
   staff: {
-    title: "Staff Operations",
-    subtitle: "AI-Generated Task Automation",
+    title: "Operazioni Staff",
+    subtitle: "Richieste ospiti in tempo reale, assegnate e seguite dal team concierge",
   },
   agency: {
-    title: "Agency Operations",
-    subtitle: "Suppliers and recorded requests",
+    title: "Operazioni Agenzia",
+    subtitle: "Fornitori e richieste registrate",
   },
   revenue: {
-    title: "Revenue Analytics",
-    subtitle: "Agency Performance Insights",
+    title: "Analisi Ricavi",
+    subtitle: "Andamento economico dell'agenzia",
   },
 };
 
@@ -483,8 +482,8 @@ const AGGREGATE_PROPERTY: Property = {
   ...properties[0],
   id: ALL_VILLAS,
   name: "Tutte le Ville",
-  refCode: "All properties",
-  location: "Portfolio",
+  refCode: "Tutte le ville",
+  location: "Portafoglio",
 };
 
 /** Flatten the per-property task store into one list, stamping each villaId. */
@@ -550,17 +549,17 @@ function Home() {
       properties.map((p) => [p.id, [] as RevenueTransaction[]])
     );
     seed["ref-6291"] = [
-      { id: "tx-6291-001", service: "Yacht & Boat Charter", supplier: "Charter partner", guestPrice: 6500, status: "approved" },
-      { id: "tx-6291-002", service: "Private Chef", supplier: "Catering partner", guestPrice: 1100, status: "approved" },
-      { id: "tx-6291-003", service: "Chauffeur & Transfers", supplier: "Transfer partner", guestPrice: 800, status: "approved" },
+      { id: "tx-6291-001", service: "Yacht e Charter", supplier: "Partner Charter", guestPrice: 6500, status: "approved" },
+      { id: "tx-6291-002", service: "Chef Privato", supplier: "Partner Catering", guestPrice: 1100, status: "approved" },
+      { id: "tx-6291-003", service: "Chauffeur e Transfer", supplier: "Partner Transfer", guestPrice: 800, status: "approved" },
     ];
     seed["ref-14828"] = [
-      { id: "tx-14828-001", service: "Wine Tasting & Tour", supplier: "Wine partner", guestPrice: 2200, status: "approved" },
-      { id: "tx-14828-002", service: "Helicopter Transfer", supplier: "Transfer partner", guestPrice: 4000, status: "approved" },
+      { id: "tx-14828-001", service: "Degustazione Vini e Tour", supplier: "Partner Vini", guestPrice: 2200, status: "approved" },
+      { id: "tx-14828-002", service: "Transfer in Elicottero", supplier: "Partner Transfer", guestPrice: 4000, status: "approved" },
     ];
     seed["ref-15864"] = [
-      { id: "tx-15864-001", service: "Spa & Wellness Treatment", supplier: "Spa partner", guestPrice: 1600, status: "approved" },
-      { id: "tx-15864-002", service: "Private Chef", supplier: "Catering partner", guestPrice: 2500, status: "approved" },
+      { id: "tx-15864-001", service: "Trattamento Spa e Wellness", supplier: "Partner Spa", guestPrice: 1600, status: "approved" },
+      { id: "tx-15864-002", service: "Chef Privato", supplier: "Partner Catering", guestPrice: 2500, status: "approved" },
     ];
     return seed;
   });
@@ -797,7 +796,7 @@ function Home() {
     setActivePropertyId(id);
     const label = prop ? prop.name : id === ALL_VILLAS ? "Tutte le Ville" : null;
     if (label) {
-      setToast(`Switched active workspace to ${label}`);
+      setToast(`Villa attiva: ${label}`);
       setTimeout(() => setToast(null), 2500);
     }
   }, [activePropertyId]);
@@ -1319,7 +1318,7 @@ function Header({
             /* Property switcher — staff only; "Tutte le Ville" aggregates */
             <div className="relative">
               <select
-                aria-label="Switch active property"
+                aria-label="Cambia villa attiva"
                 value={activePropertyId}
                 onChange={(e) => onSwitchProperty(e.target.value)}
                 className="cursor-pointer appearance-none rounded-full border border-border bg-charcoal py-2 pl-4 pr-9 text-xs font-light tracking-[0.12em] text-text-secondary transition-colors duration-300 hover:border-[var(--aura-accent,#D4AF37)] hover:text-text-primary focus:outline-none focus-visible:border-[var(--aura-accent,#D4AF37)]"
@@ -1671,7 +1670,7 @@ function PlaceholderPanel({
         <p className="mt-4 text-sm font-light tracking-wide text-text-muted">
           {title}
         </p>
-        <p className="mt-1 text-xs text-text-muted/60">Coming in a future phase</p>
+        <p className="mt-1 text-xs text-text-muted/60">Disponibile in una prossima fase</p>
       </div>
     </div>
   );
@@ -1683,7 +1682,7 @@ const WELCOME_MESSAGE: ChatMessage = {
   id: "welcome",
   role: "system",
   content:
-    "Good evening. I am AURA Concierge. I take your requests — a private chef, a transfer, a boat, aviation, housekeeping or anything else on the estate — and pass them to our staff, who confirm the arrangements with you. How may I assist?",
+    "Buonasera. Sono AURA Concierge. Raccolgo le sue richieste — uno chef privato, un transfer, uno yacht, aviazione privata, housekeeping o qualsiasi altra esigenza della villa — e le affido al nostro staff, che confermerà gli accordi con lei. Come posso esserle utile?",
 };
 
 // ── AI Response Engine ─────────────────────────────────────────────────────────
@@ -1698,14 +1697,14 @@ interface DetectedIntent {
 
 // Service intents that become a tracked guest request.
 const REQUEST_INTENT_TITLES: Partial<Record<IntentType, string>> = {
-  concierge: "Private Chef & Dining",
-  transportChauffeur: "Chauffeur & Transfer",
-  transportYacht: "Yacht & Boat Charter",
-  transportAviation: "Private Aviation",
-  transport: "Private Transfer",
-  housekeeping: "Housekeeping",
-  maintenance: "Maintenance",
-  security: "Security",
+  concierge: "Chef Privato e Ristorazione",
+  transportChauffeur: "Chauffeur e Transfer",
+  transportYacht: "Yacht e Charter",
+  transportAviation: "Aviazione Privata",
+  transport: "Transfer Privato",
+  housekeeping: "Pulizie",
+  maintenance: "Manutenzione",
+  security: "Sicurezza",
 };
 // ── Intent Signal Keywords ────────────────────────────────────────────────────
 
@@ -1833,49 +1832,49 @@ function analyzeIntents(message: string): DetectedIntent[] {
 // agency staff do. Every reply to a service request therefore ends with the
 // exact same sentence, and no reply promises execution or quotes a number.
 const arrivalVariants: Array<(s: string) => string> = [
-  (_s) => `Good evening, Sir. I have your arrival noted. I've sent your request to our staff. You'll see the status here once it's confirmed.`,
-  (_s) => `Thank you, Sir — your arrival and guest count are noted. I've sent your request to our staff. You'll see the status here once it's confirmed.`,
+  (_s) => `Buonasera. Ho annotato il suo arrivo. Ho inoltrato la sua richiesta al nostro staff: qui vedrà lo stato non appena sarà confermata.`,
+  (_s) => `Grazie. Ho annotato arrivo e numero di ospiti. Ho inoltrato la sua richiesta al nostro staff: qui vedrà lo stato non appena sarà confermata.`,
 ];
 const conciergeVariants: Array<(s: string) => string> = [
-  (_s) => `Certainly, Sir. Your dining request is noted. I've sent your request to our staff. You'll see the status here once it's confirmed.`,
-  (_s) => `With pleasure, Sir. I have your request for our cellar selection. I've sent your request to our staff. You'll see the status here once it's confirmed.`,
-  (_s) => `Of course, Sir. Your request for the chef and the dining room is noted. I've sent your request to our staff. You'll see the status here once it's confirmed.`,
-  (_s) => `Thank you, Sir. I have recorded your request. I've sent your request to our staff. You'll see the status here once it's confirmed.`,
+  (_s) => `Certamente. Ho annotato la sua richiesta per la ristorazione. Ho inoltrato la sua richiesta al nostro staff: qui vedrà lo stato non appena sarà confermata.`,
+  (_s) => `Con piacere. Ho annotato la sua richiesta per la selezione dalla nostra cantina. Ho inoltrato la sua richiesta al nostro staff: qui vedrà lo stato non appena sarà confermata.`,
+  (_s) => `Naturalmente. Ho annotato la richiesta per lo chef e la sala da pranzo. Ho inoltrato la sua richiesta al nostro staff: qui vedrà lo stato non appena sarà confermata.`,
+  (_s) => `Grazie. Ho registrato la sua richiesta. Ho inoltrato la sua richiesta al nostro staff: qui vedrà lo stato non appena sarà confermata.`,
 ];
 const transportYachtVariants: Array<(s: string) => string> = [
-  (_s) => `Certainly, Sir. Your boat request is noted. I've sent your request to our staff. You'll see the status here once it's confirmed.`,
-  (_s) => `With pleasure, Sir. I have your charter request noted. I've sent your request to our staff. You'll see the status here once it's confirmed.`,
-  (_s) => `Of course, Sir. I have noted the date you have in mind for the boat. I've sent your request to our staff. You'll see the status here once it's confirmed.`,
+  (_s) => `Certamente. Ho annotato la sua richiesta per lo yacht. Ho inoltrato la sua richiesta al nostro staff: qui vedrà lo stato non appena sarà confermata.`,
+  (_s) => `Con piacere. Ho annotato la sua richiesta di charter. Ho inoltrato la sua richiesta al nostro staff: qui vedrà lo stato non appena sarà confermata.`,
+  (_s) => `Naturalmente. Ho annotato la data che ha in mente per l'uscita in barca. Ho inoltrato la sua richiesta al nostro staff: qui vedrà lo stato non appena sarà confermata.`,
 ];
 const chauffeurVariants: Array<(s: string) => string> = [
-  (_s) => `At once, Sir. Your transfer request is noted. I've sent your request to our staff. You'll see the status here once it's confirmed.`,
-  (_s) => `Certainly, Sir. I have your chauffeur request noted, together with the time you mentioned. I've sent your request to our staff. You'll see the status here once it's confirmed.`,
+  (_s) => `Subito. Ho annotato la sua richiesta di transfer. Ho inoltrato la sua richiesta al nostro staff: qui vedrà lo stato non appena sarà confermata.`,
+  (_s) => `Certamente. Ho annotato la sua richiesta di autista con l'orario indicato. Ho inoltrato la sua richiesta al nostro staff: qui vedrà lo stato non appena sarà confermata.`,
 ];
 const aviationVariants: Array<(s: string) => string> = [
-  (_s) => `Of course, Sir. Your aviation request is noted. I've sent your request to our staff. You'll see the status here once it's confirmed.`,
-  (_s) => `Thank you, Sir. I have recorded your flight request and the route details. I've sent your request to our staff. You'll see the status here once it's confirmed.`,
+  (_s) => `Naturalmente. Ho annotato la sua richiesta di aviazione privata. Ho inoltrato la sua richiesta al nostro staff: qui vedrà lo stato non appena sarà confermata.`,
+  (_s) => `Grazie. Ho registrato la richiesta di volo e i dettagli della tratta. Ho inoltrato la sua richiesta al nostro staff: qui vedrà lo stato non appena sarà confermata.`,
 ];
 const maintenanceVariants: Array<(s: string) => string> = [
-  (_s) => `Understood, Sir. Your climate and pool request is noted. I've sent your request to our staff. You'll see the status here once it's confirmed.`,
-  (_s) => `Of course, Sir. I have recorded your maintenance request. I've sent your request to our staff. You'll see the status here once it's confirmed.`,
+  (_s) => `Molto bene. Ho annotato la sua richiesta per clima e piscina. Ho inoltrato la sua richiesta al nostro staff: qui vedrà lo stato non appena sarà confermata.`,
+  (_s) => `Naturalmente. Ho registrato la sua richiesta di manutenzione. Ho inoltrato la sua richiesta al nostro staff: qui vedrà lo stato non appena sarà confermata.`,
 ];
 const securityVariants: Array<(s: string) => string> = [
-  (_s) => `Understood, Sir. Your security request is noted. I've sent your request to our staff. You'll see the status here once it's confirmed.`,
-  (_s) => `Certainly, Sir. I have recorded your access and security request. I've sent your request to our staff. You'll see the status here once it's confirmed.`,
+  (_s) => `Molto bene. Ho annotato la sua richiesta di sicurezza. Ho inoltrato la sua richiesta al nostro staff: qui vedrà lo stato non appena sarà confermata.`,
+  (_s) => `Certamente. Ho registrato la sua richiesta di accessi e sicurezza. Ho inoltrato la sua richiesta al nostro staff: qui vedrà lo stato non appena sarà confermata.`,
 ];
 const housekeepingVariants: Array<(s: string) => string> = [
-  (_s) => `Certainly, Sir. Your housekeeping request is noted. I've sent your request to our staff. You'll see the status here once it's confirmed.`,
-  (_s) => `Of course, Sir. I have recorded your housekeeping request. I've sent your request to our staff. You'll see the status here once it's confirmed.`,
+  (_s) => `Certamente. Ho annotato la sua richiesta di housekeeping. Ho inoltrato la sua richiesta al nostro staff: qui vedrà lo stato non appena sarà confermata.`,
+  (_s) => `Naturalmente. Ho registrato la sua richiesta di housekeeping. Ho inoltrato la sua richiesta al nostro staff: qui vedrà lo stato non appena sarà confermata.`,
 ];
 const generalShortVariants: Array<(s: string) => string> = [
-  (_s) => `Sir, I would be delighted to assist. Could you share a little more detail — the service you have in mind, the date, and the number of guests?`,
-  (_s) => `I am at your service, Sir. Tell me a little more about what you need so it reaches the right staff.`,
-  (_s) => `At your disposal, Sir. I can take requests for dining, transfers, boats, aviation and the house — what would you like to request today?`,
+  (_s) => `Sarò lieto di assisterla. Può indicarmi qualche dettaglio in più — il servizio, la data e il numero di ospiti?`,
+  (_s) => `Sono a sua disposizione. Mi racconti qualcosa in più così la richiesta arriva allo staff giusto.`,
+  (_s) => `A sua disposizione. Posso raccogliere richieste per ristorazione, transfer, yacht, aviazione e casa: cosa desidera richiedere oggi?`,
 ];
 const generalLongVariants: Array<(s: string) => string> = [
-  (_s) => `Thank you, Sir. I have noted your message. Which service shall I pass to our staff — dining, transfers, boats, aviation or housekeeping?`,
-  (_s) => `Understood, Sir. If you tell me the service and the details, I can pass the request to our staff. Is there anything else you would like to add?`,
-  (_s) => `Of course, Sir. I have noted this. What would you like me to pass to our staff?`,
+  (_s) => `Grazie. Ho annotato il suo messaggio. Quale servizio desidera che trasmetta al nostro staff — ristorazione, transfer, yacht, aviazione o housekeeping?`,
+  (_s) => `Molto bene. Se mi indica il servizio e i dettagli, trasmetto la richiesta al nostro staff. Desidera aggiungere altro?`,
+  (_s) => `Naturalmente. Ho annotato. Cosa desidera che trasmetta al nostro staff?`,
 ];
 
 const variantCounters: Record<string, number> = {};
@@ -1895,17 +1894,17 @@ function generateResponse(
   // Availability and price questions are always answered by our staff — AURA
   // never quotes a number or confirms availability for the guest.
   if (/\b(availab\w*|how much|price|pricing|cost|costs|rate|rates|quote|quotation)\b/i.test(message)) {
-    return "Our staff will confirm this for you.";
+    return "Il nostro staff confermerà ogni dettaglio con lei.";
   }
   // Closing intent — return warm farewell
   if (intents.length === 1 && intents[0].type === "closing") {
-    return "I remain at your complete disposal, Sir. Have a wonderful day.";
+    return "Resto a sua completa disposizione. Le auguro una splendida giornata.";
   }
 
   // Update intent — return time-update acknowledgment
   if (intents.length === 1 && intents[0].type === "update") {
     const newTime = intents[0].specifics;
-    return `Understood, Sir. I have noted the change of timing to ${newTime} and passed it to our staff.`;
+    return `Molto bene. Ho annotato il nuovo orario (${newTime}) e l'ho trasmesso al nostro staff.`;
   }
 
   // Arrival detection for response generation
@@ -1961,7 +1960,7 @@ function generateResponse(
         break;
       case "general":
         if (message.length < 20) {
-          parts.push("Good evening, Sir. How may I be of assistance today?");
+          parts.push("Buonasera. Come posso esserle utile oggi?");
         } else if (message.length < 40) {
           parts.push(getNextVariant("generalShort", generalShortVariants)(intent.specifics));
         } else {
@@ -1990,7 +1989,7 @@ function composeMultiIntent(
   const types = intents.map(i => i.type).filter((t, idx, arr) => arr.indexOf(t) === idx);
   if (types.length <= 1) return parts[0];
   // Several requests in one message — one receipt, one mandated closing line.
-  return `Certainly, Sir. I have noted all of it. I've sent your request to our staff. You'll see the status here once it's confirmed.`;
+  return `Certamente. Ho annotato tutto. Ho inoltrato la sua richiesta al nostro staff: qui vedrà lo stato non appena sarà confermata.`;
 }
 // ── Task Dispatch ─────────────────────────────────────────────────────────────
 
@@ -2028,7 +2027,7 @@ function dispatchTasks(intents: DetectedIntent[], message: string): TaskItem[] {
           tasks.push({
             id: generateTaskId(),
             module: "Chef",
-            description: "Fresh seafood dinner preparation",
+            description: "Preparazione di una cena di pesce fresco",
             status: "pending", createdAt: new Date().toLocaleTimeString(),
           });
         }
@@ -2039,7 +2038,7 @@ function dispatchTasks(intents: DetectedIntent[], message: string): TaskItem[] {
           tasks.push({
             id: generateTaskId(),
             module: "Concierge",
-            description: `Chilled ${brand} service`,
+            description: `Servizio ${brand} in ghiaccio`,
             status: "pending", createdAt: new Date().toLocaleTimeString(),
           });
         }
@@ -2048,7 +2047,7 @@ function dispatchTasks(intents: DetectedIntent[], message: string): TaskItem[] {
           tasks.push({
             id: generateTaskId(),
             module: "Concierge",
-            description: "Live music/entertainment coordination",
+            description: "Coordinamento musica dal vivo e intrattenimento",
             status: "pending", createdAt: new Date().toLocaleTimeString(),
           });
         }
@@ -2057,7 +2056,7 @@ function dispatchTasks(intents: DetectedIntent[], message: string): TaskItem[] {
           tasks.push({
             id: generateTaskId(),
             module: "Concierge",
-            description: "Sound system & technical setup",
+            description: "Impianto audio e allestimento tecnico",
             status: "pending", createdAt: new Date().toLocaleTimeString(),
           });
         }
@@ -2065,14 +2064,14 @@ function dispatchTasks(intents: DetectedIntent[], message: string): TaskItem[] {
           tasks.push({
             id: generateTaskId(),
             module: "Concierge",
-            description: "Chill & serve premium Champagne selection",
+            description: "Selezione Champagne premium da servire in ghiaccio",
             status: "pending", createdAt: new Date().toLocaleTimeString(),
           });
         } else if (/\b(dinner|lunch|breakfast|brunch|restaurant|reservation|table|dining|cuisine|food|menu)\b/.test(m)) {
           tasks.push({
             id: generateTaskId(),
             module: "Concierge",
-            description: "Arrange private dining reservation",
+            description: "Prenotazione per la cena privata",
             status: "pending", createdAt: new Date().toLocaleTimeString(),
           });
         } else if (/\b(party|event|celebration|celebrate|celebrating|guests|canapé)\b/.test(m)) {
@@ -2080,15 +2079,15 @@ function dispatchTasks(intents: DetectedIntent[], message: string): TaskItem[] {
             id: generateTaskId(),
             module: "Concierge",
             description: guestCount > 0
-              ? `Event coordination for ${guestCount} guests`
-              : "Event coordination & catering arrangements",
+              ? `Coordinamento evento per ${guestCount} ospiti`
+              : "Coordinamento evento e servizio catering",
             status: "pending", createdAt: new Date().toLocaleTimeString(),
           });
         } else {
           tasks.push({
             id: generateTaskId(),
             module: "Concierge",
-            description: "Curate premium food & beverage selection",
+            description: "Selezione food & beverage di alto livello",
             status: "pending", createdAt: new Date().toLocaleTimeString(),
           });
         }
@@ -2097,7 +2096,7 @@ function dispatchTasks(intents: DetectedIntent[], message: string): TaskItem[] {
           tasks.push({
             id: generateTaskId(),
             module: "Chef",
-            description: `Menu preparation for ${guestCount} guests`,
+            description: `Preparazione del menu per ${guestCount} ospiti`,
             status: "pending", createdAt: new Date().toLocaleTimeString(),
           });
         }
@@ -2109,13 +2108,13 @@ function dispatchTasks(intents: DetectedIntent[], message: string): TaskItem[] {
           {
             id: generateTaskId(),
             module: "Concierge",
-            description: "Coordinate yacht charter arrangements",
+            description: "Coordinamento del charter yacht",
             status: "pending", createdAt: new Date().toLocaleTimeString(),
           },
           {
             id: generateTaskId(),
             module: "Concierge",
-            description: "Prepare tender for private dock transfer",
+            description: "Preparazione del tender per il trasferimento al pontile privato",
             status: "pending", createdAt: new Date().toLocaleTimeString(),
           },
         );
@@ -2126,14 +2125,14 @@ function dispatchTasks(intents: DetectedIntent[], message: string): TaskItem[] {
         tasks.push(
           {
             id: generateTaskId(),
-            module: "Chauffeur",
-            description: "Vehicle preparation & route planning",
+            module: "Autista",
+            description: "Preparazione del veicolo e pianificazione del percorso",
             status: "pending", createdAt: new Date().toLocaleTimeString(),
           },
           {
             id: generateTaskId(),
-            module: "Chauffeur",
-            description: "Confirm chauffeur schedule & briefing",
+            module: "Autista",
+            description: "Conferma del programma dell'autista e briefing",
             status: "pending", createdAt: new Date().toLocaleTimeString(),
           },
         );
@@ -2144,14 +2143,14 @@ function dispatchTasks(intents: DetectedIntent[], message: string): TaskItem[] {
         tasks.push(
           {
             id: generateTaskId(),
-            module: "Aviation",
-            description: "Initiate private jet charter request",
+            module: "Aviazione",
+            description: "Apertura della richiesta di volo privato",
             status: "pending", createdAt: new Date().toLocaleTimeString(),
           },
           {
             id: generateTaskId(),
-            module: "Aviation",
-            description: "File flight plan & secure priority clearance",
+            module: "Aviazione",
+            description: "Presentazione del piano di volo e priorità di autorizzazione",
             status: "pending", createdAt: new Date().toLocaleTimeString(),
           },
         );
@@ -2164,13 +2163,13 @@ function dispatchTasks(intents: DetectedIntent[], message: string): TaskItem[] {
             {
               id: generateTaskId(),
               module: "Concierge",
-              description: "Coordinate yacht charter arrangements",
+              description: "Coordinamento del charter yacht",
               status: "pending", createdAt: new Date().toLocaleTimeString(),
             },
             {
               id: generateTaskId(),
               module: "Concierge",
-              description: "Prepare tender for private dock transfer",
+              description: "Preparazione del tender per il trasferimento al pontile privato",
               status: "pending", createdAt: new Date().toLocaleTimeString(),
             },
           );
@@ -2178,14 +2177,14 @@ function dispatchTasks(intents: DetectedIntent[], message: string): TaskItem[] {
           tasks.push(
             {
               id: generateTaskId(),
-              module: "Chauffeur",
-              description: "Vehicle preparation & route planning",
+              module: "Autista",
+              description: "Preparazione del veicolo e pianificazione del percorso",
               status: "pending", createdAt: new Date().toLocaleTimeString(),
             },
             {
               id: generateTaskId(),
-              module: "Chauffeur",
-              description: "Confirm chauffeur schedule & briefing",
+              module: "Autista",
+              description: "Conferma del programma dell'autista e briefing",
               status: "pending", createdAt: new Date().toLocaleTimeString(),
             },
           );
@@ -2193,14 +2192,14 @@ function dispatchTasks(intents: DetectedIntent[], message: string): TaskItem[] {
           tasks.push(
             {
               id: generateTaskId(),
-              module: "Aviation",
-              description: "Initiate private jet charter request",
+              module: "Aviazione",
+              description: "Apertura della richiesta di volo privato",
               status: "pending", createdAt: new Date().toLocaleTimeString(),
             },
             {
               id: generateTaskId(),
-              module: "Aviation",
-              description: "File flight plan & secure priority clearance",
+              module: "Aviazione",
+              description: "Presentazione del piano di volo e priorità di autorizzazione",
               status: "pending", createdAt: new Date().toLocaleTimeString(),
             },
           );
@@ -2214,15 +2213,15 @@ function dispatchTasks(intents: DetectedIntent[], message: string): TaskItem[] {
           const roomCount = Math.max(1, Math.ceil((count - 1) / 2));
           tasks.push({
             id: generateTaskId(),
-            module: "Housekeeping",
-            description: `Prep Master Suite & ${roomCount} Guest Room${roomCount > 1 ? "s" : ""}`,
+            module: "Pulizie",
+            description: `Preparazione della Master Suite e di ${roomCount} camere ospiti`,
             status: "pending", createdAt: new Date().toLocaleTimeString(),
           });
         } else {
           tasks.push({
             id: generateTaskId(),
-            module: "Housekeeping",
-            description: "Full property preparation & amenity refresh",
+            module: "Pulizie",
+            description: "Preparazione completa della villa e rinnovo delle dotazioni",
             status: "pending", createdAt: new Date().toLocaleTimeString(),
           });
         }
@@ -2237,36 +2236,36 @@ function dispatchTasks(intents: DetectedIntent[], message: string): TaskItem[] {
             tasks.push({
               id: generateTaskId(),
               module: "Concierge",
-              description: "Poolside event setup & coordination",
+              description: "Allestimento e coordinamento dell'evento a bordo piscina",
               status: "pending", createdAt: new Date().toLocaleTimeString(),
             });
           } else {
             tasks.push({
               id: generateTaskId(),
-              module: "Maintenance",
-              description: "Check & adjust pool temperature to 28°C",
+              module: "Manutenzione",
+              description: "Controllo e regolazione della temperatura piscina a 28°C",
               status: "pending", createdAt: new Date().toLocaleTimeString(),
             });
           }
         } else if (/\b(temperature|climate|ac|air conditioning|heating|cool|warm|hot|cold|degree)\b/.test(m)) {
           tasks.push({
             id: generateTaskId(),
-            module: "Maintenance",
-            description: "Calibrate climate control & HVAC systems",
+            module: "Manutenzione",
+            description: "Calibrazione del climatizzatore e degli impianti",
             status: "pending", createdAt: new Date().toLocaleTimeString(),
           });
         } else if (/\b(wifi|internet|tech|light)\b/.test(m)) {
           tasks.push({
             id: generateTaskId(),
-            module: "Maintenance",
-            description: "Run system diagnostics & connectivity check",
+            module: "Manutenzione",
+            description: "Diagnostica dei sistemi e verifica della connettività",
             status: "pending", createdAt: new Date().toLocaleTimeString(),
           });
         } else {
           tasks.push({
             id: generateTaskId(),
-            module: "Maintenance",
-            description: "Full estate systems check & calibration",
+            module: "Manutenzione",
+            description: "Verifica e calibrazione completa degli impianti della villa",
             status: "pending", createdAt: new Date().toLocaleTimeString(),
           });
         }
@@ -2277,14 +2276,14 @@ function dispatchTasks(intents: DetectedIntent[], message: string): TaskItem[] {
         tasks.push(
           {
             id: generateTaskId(),
-            module: "Security",
-            description: "Conduct full perimeter sweep & vulnerability assessment",
+            module: "Sicurezza",
+            description: "Ispezione completa del perimetro e analisi delle vulnerabilità",
             status: "pending", createdAt: new Date().toLocaleTimeString(),
           },
           {
             id: generateTaskId(),
-            module: "Security",
-            description: "Update access logs & gate codes",
+            module: "Sicurezza",
+            description: "Aggiornamento dei registri di accesso e dei codici del cancello",
             status: "pending", createdAt: new Date().toLocaleTimeString(),
           },
         );
@@ -2297,7 +2296,7 @@ function dispatchTasks(intents: DetectedIntent[], message: string): TaskItem[] {
           tasks.push({
             id: generateTaskId(),
             module: "Concierge",
-            description: `Review and action: ${cleaned}`,
+            description: `Da esaminare: ${cleaned}`,
             status: "pending", createdAt: new Date().toLocaleTimeString(),
           });
         }
@@ -2447,8 +2446,8 @@ function ConciergePanel({
       sendingRef.current = true;
 
       const suggestionResponses: Record<string, string> = {
-        "request a private chef": "With pleasure, Sir. Your private chef request is noted. I've sent your request to our staff. You'll see the status here once it's confirmed.",
-        "request a boat": "Of course, Sir. Your boat request is noted. I've sent your request to our staff. You'll see the status here once it's confirmed.",
+        "richiedi uno chef privato": "Con piacere. Ho annotato la sua richiesta di chef privato. Ho inoltrato la sua richiesta al nostro staff: qui vedrà lo stato non appena sarà confermata.",
+        "noleggia uno yacht": "Naturalmente. Ho annotato la sua richiesta di yacht. Ho inoltrato la sua richiesta al nostro staff: qui vedrà lo stato non appena sarà confermata.",
       };
       // "Request a transfer" non è più un testo fisso: scende nell'agente
       // deterministico, che propone i veicoli REALI della villa.
@@ -2654,10 +2653,10 @@ function ConciergePanel({
           className="text-2xl font-light tracking-wide md:text-3xl"
           style={{ color: "var(--aura-accent, #D4AF37)" }}
         >
-          Luxury Concierge
+          Concierge
         </h2>
         <p className="mt-1 text-sm font-light text-text-secondary">
-          Your requests, passed to our staff
+          Le tue richieste, affidate al nostro staff
         </p>
       </div>
 
@@ -2744,7 +2743,7 @@ function OwnerView({
             AURA Concierge
           </p>
           <p className="text-xs text-text-muted">
-            {isBusy ? "Taking your request..." : "Here to take your request"}
+            {isBusy ? "Sto raccogliendo la tua richiesta..." : "A disposizione per le tue richieste"}
           </p>
         </div>
         <span
@@ -2752,7 +2751,7 @@ function OwnerView({
           style={{ color: "var(--aura-accent, #D4AF37)" }}
         >
           <span className="h-1.5 w-1.5 rounded-full bg-[var(--aura-accent,#D4AF37)]" />
-          {isBusy ? "Active" : "Online"}
+          {isBusy ? "Attivo" : "Online"}
         </span>
       </div>
 
@@ -2790,7 +2789,7 @@ function OwnerView({
 
       {/* Request Chips */}
       <div className="mt-3 flex flex-wrap gap-2 flex-shrink-0">
-        {["Request a private chef", "Request a transfer", "Request a boat"].map(
+        {["Richiedi uno chef privato", "Prenota un transfer", "Noleggia uno yacht"].map(
           (prompt) => (
             <button
               key={prompt}
@@ -2816,7 +2815,7 @@ function OwnerView({
           type="text"
           value={inputValue}
           onChange={(e) => onInputChange(e.target.value)}
-          placeholder="Tell me your plans..."
+          placeholder="Scrivi qui la tua richiesta..."
           disabled={isBusy}
           className="flex-1 bg-transparent px-2 py-1.5 text-sm font-light text-text-primary placeholder:text-text-muted/50 outline-none"
         />
@@ -2832,7 +2831,7 @@ function OwnerView({
                 : "bg-border text-text-muted cursor-not-allowed"
             }
           `}
-          aria-label="Send message"
+          aria-label="Invia messaggio"
         >
           <svg
             width="14"
@@ -2887,7 +2886,7 @@ function GoldPulseLoader() {
             className="animate-status-pulse text-xs font-light tracking-wide"
             style={{ color: "var(--aura-accent, #D4AF37)" }}
           >
-            AURA Concierge is taking your request...
+            AURA Concierge sta raccogliendo la tua richiesta...
           </p>
         </div>
       </div>
@@ -2966,16 +2965,16 @@ function ChatBubble({
                   className="text-[10px] font-semibold uppercase tracking-[0.15em] flex-shrink-0 whitespace-nowrap"
                   style={{ color: "var(--aura-accent, #D4AF37)" }}
                 >
-                  [{task.module} Module]
+                  [{task.module}]
                 </span>
                 <span className="text-xs font-light text-text-secondary break-words">
-                  — {task.description} <span className="text-[10px] text-text-muted whitespace-nowrap">[AI Auto-Created]</span>
+                  — {task.description} <span className="text-[10px] text-text-muted whitespace-nowrap">[Creata da AI]</span>
                 </span>
               </div>
             ))}
 
             <p className="pt-2 text-[11px] font-light italic text-text-muted">
-              All tasks have been dispatched to your staff dashboard for confirmation.
+              Tutte le attività sono state inviate alla dashboard staff per conferma.
             </p>
           </div>
         )}
@@ -3190,10 +3189,10 @@ function StaffPanel({
           className="text-2xl font-light tracking-wide md:text-3xl"
           style={{ color: "var(--aura-accent, #D4AF37)" }}
         >
-          Staff Operations
+          Operazioni Staff
         </h2>
         <p className="mt-1 text-sm font-light text-text-secondary">
-          Real-time guest requests, dispatched and tracked by your concierge team.
+          Richieste ospiti in tempo reale, assegnate e seguite dal team concierge.
         </p>
       </div>
 
@@ -3231,7 +3230,7 @@ function formatRequestAmount(value: number | null): string {
 function formatRequestStamp(iso: string): string {
   const date = new Date(iso);
   if (isNaN(date.getTime())) return iso;
-  return date.toLocaleString("en-GB", {
+  return date.toLocaleString("it-IT", {
     day: "2-digit",
     month: "short",
     hour: "2-digit",
@@ -3295,9 +3294,9 @@ function StaffRequestsSection({
       completed: 0,
       cancelled: 0,
     };
-    for (const request of guestRequests) acc[request.status] += 1;
+    for (const request of villaRequests) acc[request.status] += 1;
     return acc;
-  }, [guestRequests]);
+  }, [villaRequests]);
   const rows = filter === "all" ? sorted : sorted.filter((r) => r.status === filter);
 
   return (
@@ -3307,15 +3306,15 @@ function StaffRequestsSection({
           className="text-xs font-medium uppercase tracking-[0.15em]"
           style={{ color: "var(--aura-accent, #D4AF37)" }}
         >
-          Requests
+          Richieste
         </h3>
         <span className="text-[10px] font-light text-text-muted">
-          {counts.all} total
+          {counts.all} in totale
         </span>
       </div>
       <p className="mt-1 text-xs font-light text-text-muted">
-        Recorded requests from guests. Amounts are recorded only — nothing is
-        charged in the app.
+        Richieste registrate dagli ospiti. Gli importi sono solo registrati:
+        nessun addebito avviene nell'app.
       </p>
       {/* Status filter */}
       <div className="mt-4 flex flex-wrap gap-2">
@@ -3336,7 +3335,7 @@ function StaffRequestsSection({
                   : "var(--color-border, #2A2A2A)",
               }}
             >
-              {key === "all" ? "All" : GUEST_REQUEST_LABELS[key]} ({counts[key]})
+              {key === "all" ? "Tutte" : GUEST_REQUEST_LABELS[key]} ({counts[key]})
             </button>
           );
         })}
@@ -3347,24 +3346,24 @@ function StaffRequestsSection({
           style={{ backgroundColor: "var(--aura-surface, #0B0B0B)" }}
         >
           <p className="text-xs font-light text-text-secondary">
-            We couldn't load your requests. Please try again.
+            Non è stato possibile caricare le richieste. Riprova.
           </p>
           <button
             onClick={onRetryRequests}
             className="cursor-pointer rounded-md border border-[var(--aura-accent,#D4AF37)] px-3 py-1 text-[11px] font-medium tracking-wider text-[var(--aura-accent,#D4AF37)] transition-colors duration-200 hover:bg-[var(--aura-accent,#D4AF37)] hover:text-midnight"
           >
-            Retry
+            Riprova
           </button>
         </div>
       )}
-      {guestRequests.length === 0 ? (
+      {villaRequests.length === 0 ? (
         <div
           className="mt-4 rounded-2xl border border-border px-6 py-8 text-center"
           style={{ backgroundColor: "var(--aura-surface, #0B0B0B)" }}
         >
-          <p className="text-sm font-light text-text-primary">No requests yet</p>
+          <p className="text-sm font-light text-text-primary">Nessuna richiesta attiva</p>
           <p className="mt-1 text-xs font-light text-text-muted">
-            Requests from guests will appear here.
+            Le richieste degli ospiti compariranno qui.
           </p>
         </div>
       ) : rows.length === 0 ? (
@@ -3373,7 +3372,7 @@ function StaffRequestsSection({
           style={{ backgroundColor: "var(--aura-surface, #0B0B0B)" }}
         >
           <p className="text-xs font-light text-text-muted">
-            No requests with this status.
+            Nessuna richiesta con questo stato.
           </p>
         </div>
       ) : (
@@ -3551,7 +3550,7 @@ function StaffRequestEditor({
       <ServiceDetailsPanel rows={formatServiceDetails(request.details)} />
       {/* Status — this is what the guest timeline follows */}
       <div>
-        <p className={requestLabelClass}>Status</p>
+        <p className={requestLabelClass}>Stato</p>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {GUEST_REQUEST_STATUSES.map((status) => {
             const isActive = request.status === status;
@@ -3579,7 +3578,7 @@ function StaffRequestEditor({
       <div className="grid grid-cols-2 gap-3">
         <div className="col-span-2">
           <label className={requestLabelClass} htmlFor={`request-price-${request.id}`}>
-            Price (EUR)
+            Prezzo (EUR)
           </label>
           <input
             id={`request-price-${request.id}`}
@@ -3595,7 +3594,7 @@ function StaffRequestEditor({
         </div>
         <div>
           <label className={requestLabelClass} htmlFor={`request-agency-${request.id}`}>
-            Agency %
+            Agenzia %
           </label>
           <input
             id={`request-agency-${request.id}`}
@@ -3637,8 +3636,8 @@ function StaffRequestEditor({
           className="text-[10px] font-light"
           style={{ color: "var(--aura-accent, #D4AF37)" }}
         >
-          Agency % + AURA % must stay at or below 100 — the supplier share is the
-          remainder.
+          Agenzia % + AURA % devono restare entro il 100: la quota fornitore è il
+          resto.
         </p>
       )}
       {/* Derived amounts — computed live from price + percentages, never stored */}
@@ -3648,14 +3647,14 @@ function StaffRequestEditor({
           style={{ backgroundColor: "var(--aura-surface, #0B0B0B)" }}
         >
           <div className="flex items-center justify-between text-[11px] font-light">
-            <span className="text-text-secondary">Recorded price</span>
+            <span className="text-text-secondary">Prezzo registrato</span>
             <span className="tracking-wide text-text-primary">
               {formatRequestAmount(price)}
             </span>
           </div>
           <div className="mt-2 space-y-1.5 border-t border-border pt-2">
             <div className="flex items-center justify-between text-[11px] font-light">
-              <span className="text-text-muted">Supplier (remainder)</span>
+              <span className="text-text-muted">Fornitore (quota residua)</span>
               <span
                 className="tracking-wide"
                 style={{ color: "var(--aura-accent, #D4AF37)" }}
@@ -3664,7 +3663,7 @@ function StaffRequestEditor({
               </span>
             </div>
             <div className="flex items-center justify-between text-[11px] font-light">
-              <span className="text-text-muted">Agency ({agencyPct}%)</span>
+              <span className="text-text-muted">Agenzia ({agencyPct}%)</span>
               <span
                 className="tracking-wide"
                 style={{ color: "var(--aura-accent, #D4AF37)" }}
@@ -3685,13 +3684,13 @@ function StaffRequestEditor({
         </div>
       ) : (
         <p className="text-[11px] font-light text-text-muted">
-          Set a price to see the split
+          Inserisci un prezzo per vedere la ripartizione
         </p>
       )}
       {/* Supplier assignment — picks a partner from the Agency tab. */}
       <div>
         <label className={requestLabelClass} htmlFor={`request-supplier-${request.id}`}>
-          Supplier
+          Fornitore
         </label>
         <select
           id={`request-supplier-${request.id}`}
@@ -3702,7 +3701,7 @@ function StaffRequestEditor({
           className={`mt-1.5 cursor-pointer ${requestInputClass}`}
           style={{ backgroundColor: "var(--aura-surface, #0B0B0B)" }}
         >
-          <option value="">No supplier</option>
+          <option value="">Nessun fornitore</option>
           {suppliers.map((supplier) => (
             <option key={supplier.id} value={supplier.id}>
               {`${supplier.name} — ${supplier.serviceType}`}
@@ -3710,18 +3709,18 @@ function StaffRequestEditor({
           ))}
         </select>
         <p className="mt-1.5 text-[10px] font-light text-text-muted">
-          Assigned: {supplierNameById(suppliers, request.supplierId)}
+          Assegnato a: {supplierNameById(suppliers, request.supplierId)}
         </p>
       </div>
       <div>
         <label className={requestLabelClass} htmlFor={`request-note-${request.id}`}>
-          Staff note
+          Nota staff
         </label>
         <textarea
           id={`request-note-${request.id}`}
           rows={3}
           value={note}
-          placeholder="Internal note for this request"
+          placeholder="Nota interna per questa richiesta"
           onChange={(e) => {
             setNote(e.target.value);
             onUpdateRequest(request.id, { staffNote: e.target.value });
@@ -3730,7 +3729,7 @@ function StaffRequestEditor({
         />
       </div>
       <p className="text-[10px] font-light text-text-muted">
-        Created {formatRequestStamp(request.createdAt)} · Updated{" "}
+        Creata {formatRequestStamp(request.createdAt)} · Aggiornata{" "}
         {formatRequestStamp(request.updatedAt)}
       </p>
     </div>
@@ -3778,10 +3777,10 @@ function StaffView({
           <line x1="9" y1="17" x2="12" y2="17" />
         </svg>
         <p className="mt-4 text-sm font-light tracking-wide text-text-muted">
-          No active tasks.
+          Nessuna richiesta attiva
         </p>
         <p className="mt-1 text-xs text-text-muted/60">
-          Waiting for owner instructions...
+          In attesa delle indicazioni dell'ospite...
         </p>
       </div>
     );
@@ -3792,10 +3791,10 @@ function StaffView({
       {/* View Header */}
       <div>
         <h3 className="text-lg font-light tracking-wide text-text-primary md:text-xl">
-          Staff Task Dashboard
+          Dashboard Operazioni Staff
         </h3>
         <p className="mt-1 text-sm font-light text-text-muted">
-          Tasks pending confirmation
+          Attività in attesa di conferma
         </p>
       </div>
 
@@ -3803,7 +3802,7 @@ function StaffView({
       <div className="space-y-2">
         <div className="flex items-center justify-between text-xs">
           <span className="font-light tracking-wide text-text-secondary">
-            {doneCount} of {totalCount} tasks completed
+            {doneCount} di {totalCount} attività completate
           </span>
           <span
             className="font-medium"
@@ -3827,7 +3826,7 @@ function StaffView({
       {pendingTasks.length > 0 && (
         <div className="space-y-3">
           <p className="text-[11px] font-medium uppercase tracking-[0.15em] text-text-muted">
-            Pending / In Progress
+            In attesa / In corso
           </p>
           {pendingTasks.map((task) => (
             <TaskCard key={task.id} task={task} onToggle={onToggleTask} onAssign={onAssignTask} />
@@ -3839,7 +3838,7 @@ function StaffView({
       {completedTasks.length > 0 && (
         <div className="space-y-3">
           <p className="text-[11px] font-medium uppercase tracking-[0.15em] text-text-muted">
-            Confirmed / Completed
+            Confermate / Completate
           </p>
           {completedTasks.map((task) => (
             <TaskCard key={task.id} task={task} onToggle={onToggleTask} onAssign={onAssignTask} />
@@ -3854,10 +3853,10 @@ function StaffView({
 
 function StatusBadge({ status }: { status: TaskItem["status"] }) {
   const config: Record<TaskItem["status"], { bg: string; text: string; label: string }> = {
-    pending: { bg: "rgba(212,175,55,0.15)", text: "#D4AF37", label: "Pending" },
-    in_progress: { bg: "rgba(245,158,11,0.15)", text: "#F59E0B", label: "In Progress" },
-    confirmed: { bg: "rgba(16,185,129,0.15)", text: "#10B981", label: "Confirmed" },
-    completed: { bg: "rgba(107,114,128,0.15)", text: "#9CA3AF", label: "Completed" },
+    pending: { bg: "rgba(212,175,55,0.15)", text: "#D4AF37", label: "In attesa" },
+    in_progress: { bg: "rgba(245,158,11,0.15)", text: "#F59E0B", label: "In corso" },
+    confirmed: { bg: "rgba(16,185,129,0.15)", text: "#10B981", label: "Confermata" },
+    completed: { bg: "rgba(107,114,128,0.15)", text: "#9CA3AF", label: "Completata" },
   };
   const c = config[status];
   return (
@@ -3881,7 +3880,7 @@ function TaskCard({
 }) {
   const [showAssignInput, setShowAssignInput] = useState(false);
   const [assignValue, setAssignValue] = useState(task.assignedTo || "");
-  const staffRoles = ["Driver Marco", "Chef Antoine", "Housekeeping Maria", "Security Team", "Concierge Desk", "Maintenance Staff"];
+  const staffRoles = ["Autista Marco", "Chef Antoine", "Pulizie Maria", "Team Sicurezza", "Desk Concierge", "Manutenzione"];
 
   const isCompleted = task.status === "completed";
   const isConfirmed = task.status === "confirmed";
@@ -3890,7 +3889,7 @@ function TaskCard({
   // Extract guest count and room info from description
   const guestMatch = task.description.match(/(\d+)\s*guests?/i);
   const roomMatch = task.description.match(/(master|guest|bed)\s*(suite|room|bedroom)/i);
-  const contextBadge = guestMatch ? `${guestMatch[1]} guests` : null;
+  const contextBadge = guestMatch ? `${guestMatch[1]} ospiti` : null;
   // Only set on the flattened "Tutte le Ville" view, where rows from several
   // villas sit side by side and each must say which villa it belongs to.
   const villaLabel = task.villaId
@@ -3899,7 +3898,7 @@ function TaskCard({
   const contextRoom = roomMatch ? roomMatch[0] : null;
 
   // Action label based on status
-  const actionLabel = task.status === "pending" ? "Start" : task.status === "in_progress" ? "Confirm" : task.status === "confirmed" ? "Complete" : "";
+  const actionLabel = task.status === "pending" ? "Avvia" : task.status === "in_progress" ? "Conferma" : task.status === "confirmed" ? "Completa" : "";
 
   const handleAssignSubmit = () => {
     const trimmed = assignValue.trim();
@@ -3930,7 +3929,7 @@ function TaskCard({
         <button
           onClick={() => onToggle(task.id)}
           className="flex-shrink-0"
-          title="Cycle status"
+          title="Cambia stato"
         >
           {isDone ? (
             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--aura-accent,#D4AF37)]">
@@ -3971,7 +3970,7 @@ function TaskCard({
           className="text-[10px] font-semibold uppercase tracking-[0.15em]"
           style={{ color: "var(--aura-accent, #D4AF37)" }}
         >
-          [{task.module} Module]
+          [{task.module}]
         </span>
 
         <StatusBadge status={task.status} />
@@ -3986,7 +3985,7 @@ function TaskCard({
                 onChange={(e) => setAssignValue(e.target.value)}
                 onBlur={handleAssignSubmit}
                 onKeyDown={(e) => { if (e.key === "Enter") handleAssignSubmit(); }}
-                placeholder="Assign staff member..."
+                placeholder="Assegna a un membro dello staff..."
                 className="rounded-lg border border-[var(--aura-accent,#D4AF37)] bg-midnight px-2 py-1 text-[10px] text-text-primary outline-none w-36"
                 autoFocus
               />
@@ -3995,11 +3994,11 @@ function TaskCard({
             <button
               onClick={() => setShowAssignInput(true)}
               className="text-[10px] font-light text-text-muted hover:text-[var(--aura-accent,#D4AF37)] transition-colors duration-200"
-              title="Assign staff"
+              title="Assegna staff"
             >
-              Assigned to:{" "}
+              Assegnato a:{" "}
               <span className={task.assignedTo ? "text-text-secondary" : "italic"}>
-                {task.assignedTo || "Unassigned"}
+                {task.assignedTo || "Non assegnato"}
               </span>
             </button>
           )}
@@ -4040,7 +4039,7 @@ function TaskCard({
         <div className="mt-1 flex flex-wrap items-center gap-2">
           {task.createdAt && (
             <span className="text-[10px] font-light text-text-muted/70">
-              Created: {task.createdAt}
+              Creata: {task.createdAt}
             </span>
           )}
           {contextBadge && (
@@ -4062,12 +4061,12 @@ function TaskCard({
           )}
           {isCompleted && task.completedAt && (
             <span className="text-[10px] font-light text-text-muted/70">
-              Completed: {task.completedAt}
+              Completata: {task.completedAt}
             </span>
           )}
           {isConfirmed && (
             <span className="text-[10px] font-light text-emerald-400/70">
-              Awaiting final confirmation
+              In attesa di conferma finale
             </span>
           )}
         </div>
@@ -4118,10 +4117,10 @@ function ServicesPanel({
           className="text-2xl font-light tracking-wide md:text-3xl"
           style={{ color: "var(--aura-accent, #D4AF37)" }}
         >
-          Concierge Services
+          Servizi Concierge
         </h2>
         <p className="mt-2 font-light text-text-secondary">
-          Curated luxury, available on demand
+          Lusso su misura, disponibile su richiesta
         </p>
         <div
           className="mt-6 h-px w-24"
@@ -4225,13 +4224,13 @@ function MyServicesPanel({
           style={{ backgroundColor: "var(--aura-surface, #0B0B0B)" }}
         >
           <p className="text-xs font-light text-text-secondary">
-            We couldn't load your requests. Please try again.
+            Non è stato possibile caricare le richieste. Riprova.
           </p>
           <button
             onClick={onRetryRequests}
             className="cursor-pointer rounded-md border border-[var(--aura-accent,#D4AF37)] px-3 py-1 text-[11px] font-medium tracking-wider text-[var(--aura-accent,#D4AF37)] transition-colors duration-200 hover:bg-[var(--aura-accent,#D4AF37)] hover:text-midnight"
           >
-            Retry
+            Riprova
           </button>
         </div>
       )}
@@ -4494,7 +4493,7 @@ function BookingModal({
     onAddTask({
       id: generateTaskId(),
       module: "Concierge",
-      description: `[CONCIERGE] ${service.title} — ${service.price} — Request submitted, awaiting staff confirmation`,
+      description: `[CONCIERGE] ${service.title} — ${service.price} — Richiesta inviata, in attesa di conferma dello staff`,
       status: "pending",
       createdAt: new Date().toLocaleTimeString(),
     });
@@ -4546,7 +4545,7 @@ function BookingModal({
             >
               <div className="flex items-center justify-between">
                 <span className="text-[10px] font-medium uppercase tracking-[0.15em] text-text-muted">
-                  Price
+                  Prezzo
                 </span>
                 <span className="text-xs font-light tracking-wide text-text-secondary">
                   {service.price}
@@ -4554,15 +4553,15 @@ function BookingModal({
               </div>
               <div className="mt-2 flex items-center justify-between">
                 <span className="text-[10px] font-medium uppercase tracking-[0.15em] text-text-muted">
-                  Property
+                  Villa
                 </span>
                 <span className="text-xs font-light tracking-wide text-text-secondary">
                   {activeProperty.name}
                 </span>
               </div>
               <p className="mt-3 text-[10px] font-light leading-relaxed text-text-muted/60">
-                Indicative only — our staff confirm availability and the final
-                price with you.
+                Indicativo: il nostro staff conferma disponibilità e prezzo
+                finale con lei.
               </p>
             </div>
 
@@ -4571,13 +4570,13 @@ function BookingModal({
                 onClick={handleClose}
                 className="flex-1 cursor-pointer rounded-lg border border-border px-4 py-3 text-sm font-light tracking-wider text-text-secondary transition-colors duration-300 hover:border-[var(--aura-accent,#D4AF37)] hover:text-[var(--aura-accent,#D4AF37)]"
               >
-                Cancel
+                Annulla
               </button>
               <button
                 onClick={handleSendRequest}
                 className="flex-1 cursor-pointer rounded-lg border border-[var(--aura-accent,#D4AF37)] px-4 py-3 text-sm font-medium tracking-wider text-[var(--aura-accent,#D4AF37)] transition-all duration-300 hover:bg-[var(--aura-accent,#D4AF37)] hover:text-midnight"
               >
-                Send request
+                Invia richiesta
               </button>
             </div>
           </div>
@@ -4602,24 +4601,24 @@ function BookingModal({
                 className="text-xl font-light tracking-wide"
                 style={{ color: "var(--aura-accent, #D4AF37)" }}
               >
-                Request sent
+                Richiesta inviata
               </p>
               <p className="mt-2 text-sm font-light text-text-secondary">
                 {service.title}
               </p>
             </div>
             <p className="text-xs font-light leading-relaxed text-text-secondary">
-              I've sent your request to our staff. You'll see the status here
-              once it's confirmed.
+              Ho inoltrato la sua richiesta al nostro staff: qui vedrà lo stato
+              non appena sarà confermata.
             </p>
             <p className="text-[10px] font-light text-text-muted/60">
-              Follow the status under 🛒 I Miei Servizi.
+              Segui lo stato in 🛒 I Miei Servizi.
             </p>
             <button
               onClick={handleClose}
               className="mt-2 cursor-pointer rounded-lg border border-[var(--aura-accent,#D4AF37)] px-6 py-3 text-sm font-medium tracking-wider text-[var(--aura-accent,#D4AF37)] transition-all duration-300 hover:bg-[var(--aura-accent,#D4AF37)] hover:text-midnight"
             >
-              Close
+              Chiudi
             </button>
           </div>
         )}
@@ -4681,9 +4680,8 @@ function RevenuePanel({
   // first rendered row (so it can never drift from the real figures).
   const workedExample = rows[0];
   const revenueStats: RevenueStat[] = [
-    { label: "Total Client Spend via App", value: formatCurrency(totalClientSpend), subLabel: "Current quarter" },
-    { label: "Agency commission (example)", value: formatCurrency(totalAgencyCommissions), subLabel: `${revenueConfig.agencyCommissionPct}% Avg Share` },
-    { label: "Pricing (demo)", value: subscriptionPrice, subLabel: "1 Property" },
+    { label: "Spesa totale ospiti in app", value: formatCurrency(totalClientSpend), subLabel: "Trimestre corrente" },
+    { label: "Commissioni agenzia (esempio)", value: formatCurrency(totalAgencyCommissions), subLabel: `${revenueConfig.agencyCommissionPct}% quota media` },
   ];
 
   return (
@@ -4696,7 +4694,7 @@ function RevenuePanel({
               className="text-2xl font-light tracking-wide md:text-3xl"
               style={{ color: "var(--aura-accent, #D4AF37)" }}
             >
-              Agency Revenue Analytics
+              Analisi Ricavi Agenzia
             </h2>
             {/* Private badge */}
             <span
@@ -4722,12 +4720,13 @@ function RevenuePanel({
                 <path d="M7 11V7a5 5 0 0 1 10 0v4" />
                 <circle cx="12" cy="16" r="1" />
               </svg>
-              Private
+              Privato
             </span>
           </div>
           <p className="mt-2 font-light text-text-secondary">
-            Performance overview for property managers
+            Panoramica economica per l'agenzia
           </p>
+          <DemoDataBadge />
           <div
             className="mt-6 h-px w-24"
             style={{ backgroundColor: "var(--aura-accent, #D4AF37)" }}
@@ -4748,7 +4747,6 @@ function RevenuePanel({
                 style={{ backgroundColor: "var(--aura-accent, #D4AF37)" }}
               />
               <div className="p-6 pt-7 md:p-8 md:pt-9">
-                <DemoDataBadge />
                 <p className="mt-3 text-xs font-medium uppercase tracking-[0.12em] text-text-muted">
                   {stat.label}
                 </p>
@@ -4772,12 +4770,11 @@ function RevenuePanel({
         <div className="mb-8">
           <div className="flex flex-wrap items-center gap-3">
             <h3 className="text-xl font-light tracking-wide text-text-primary md:text-2xl">
-              Recent Transactions
+              Transazioni recenti
             </h3>
-            <DemoDataBadge />
           </div>
           <p className="mt-1 text-sm font-light text-text-muted">
-            Current quarter — agency commission breakdown
+            Trimestre corrente — ripartizione delle commissioni agenzia
           </p>
         </div>
 
@@ -4787,22 +4784,22 @@ function RevenuePanel({
             <thead>
               <tr>
                 <th className="pb-4 text-left text-[11px] font-medium uppercase tracking-[0.12em] text-text-muted">
-                  Service
+                  Servizio
                 </th>
                 <th className="pb-4 text-right text-[11px] font-medium uppercase tracking-[0.12em] text-text-muted">
-                  Guest price
+                  Prezzo Ospite
                 </th>
                 <th className="pb-4 text-right text-[11px] font-medium uppercase tracking-[0.12em] text-text-muted">
-                  {`Supplier (${revenueConfig.supplierSharePct}%)`}
+                  {`Fornitore (${revenueConfig.supplierSharePct}%)`}
                 </th>
                 <th className="pb-4 text-right text-[11px] font-medium uppercase tracking-[0.12em] text-text-muted">
-                  {`Agency (${revenueConfig.agencyCommissionPct}%)`}
+                  {`Agenzia (${revenueConfig.agencyCommissionPct}%)`}
                 </th>
                 <th className="pb-4 text-right text-[11px] font-medium uppercase tracking-[0.12em] text-text-muted">
                   {`AURA (${revenueConfig.auraFeePct}%)`}
                 </th>
                 <th className="pb-4 text-right text-[11px] font-medium uppercase tracking-[0.12em] text-text-muted">
-                  Status
+                  Stato
                 </th>
               </tr>
             </thead>
@@ -4871,7 +4868,7 @@ function RevenuePanel({
               {/* Totals row — summed from the rows rendered above. */}
               <tr className="border-t border-[var(--aura-border-accent,rgba(212,175,55,0.3))]">
                 <td className="py-3 pl-4 text-sm font-semibold tracking-wide text-text-primary">
-                  Total
+                  Totale
                 </td>
                 <td className="py-3 text-right text-sm font-semibold text-text-primary">
                   {formatCurrency(totals.guestPrice)}
@@ -4893,7 +4890,7 @@ function RevenuePanel({
                 </td>
                 <td className="py-3 pr-4 text-right">
                   <span className="text-[11px] font-light text-text-muted">
-                    {approvedRows.length} of {rows.length} approved
+                    {approvedRows.length} su {rows.length} approvate
                   </span>
                 </td>
               </tr>
@@ -4907,31 +4904,31 @@ function RevenuePanel({
           style={{ backgroundColor: "#1E1E1E" }}
         >
           <h4 className="text-sm font-medium uppercase tracking-[0.12em] text-text-primary">
-            How this is calculated
+            Come viene calcolato
           </h4>
           <ul className="mt-4 space-y-2 text-sm font-light text-text-secondary">
             <li>
-              Guest price — the amount the guest is quoted and pays through the app.
+              Prezzo Ospite — l'importo quotato all'ospite e pagato tramite l'app.
             </li>
             <li>
-              Supplier share ({revenueConfig.supplierSharePct}%) — the remainder, i.e. the
-              guest price less both commissions below.
+              Quota fornitore ({revenueConfig.supplierSharePct}%) — il resto, cioè il
+              prezzo ospite meno le due commissioni qui sotto.
             </li>
             <li>
-              Agency commission ({revenueConfig.agencyCommissionPct}%) — retained by the agency.
+              Commissione agenzia ({revenueConfig.agencyCommissionPct}%) — trattenuta dall'agenzia.
             </li>
             <li>
-              AURA platform fee ({revenueConfig.auraFeePct}%) — the platform's share.
+              Commissione piattaforma AURA ({revenueConfig.auraFeePct}%) — la quota della piattaforma.
             </li>
           </ul>
           {workedExample && (
             <p className="mt-4 text-sm font-light text-text-secondary">
-              Worked example — {workedExample.service} at{" "}
-              {formatCurrency(workedExample.guestPrice)}: supplier{" "}
+              Esempio — {workedExample.service} a{" "}
+              {formatCurrency(workedExample.guestPrice)}: fornitore{" "}
               <span style={{ color: "var(--aura-accent, #D4AF37)" }}>
                 {formatCurrency(workedExample.split.supplierShare)}
               </span>{" "}
-              · agency{" "}
+              · agenzia{" "}
               <span style={{ color: "var(--aura-accent, #D4AF37)" }}>
                 {formatCurrency(workedExample.split.agencyCommission)}
               </span>{" "}
@@ -4943,10 +4940,10 @@ function RevenuePanel({
             </p>
           )}
           <p className="mt-4 text-xs font-light text-text-muted">
-            Example values for demonstration only.
+            Valori dimostrativi a solo scopo di esempio.
           </p>
           <p className="mt-2 text-xs font-light text-text-muted/70">
-            Percentages are per-agency configuration and can be overridden per supplier.
+            Le percentuali sono configurazione per agenzia e possono essere ridefinite per fornitore.
           </p>
         </div>
       </div>
@@ -4962,12 +4959,12 @@ function RevenuePanel({
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div className="space-y-4">
             <h3 className="text-lg font-light tracking-wide text-text-primary md:text-xl">
-              Revenue Summary
+              Riepilogo Ricavi
             </h3>
             <div className="space-y-3">
               <div className="flex items-baseline gap-2">
                 <span className="text-sm font-light text-text-muted">
-                  Total Platform Revenue ({revenueConfig.auraFeePct}% Commission):
+                  Ricavi totali piattaforma (commissione {revenueConfig.auraFeePct}%):
                 </span>
                 <span
                   className="text-xl font-light tracking-wide md:text-2xl"
@@ -4978,7 +4975,7 @@ function RevenuePanel({
               </div>
               <div className="flex items-baseline gap-2">
                 <span className="text-sm font-light text-text-muted">
-                  Total Agency Commission ({revenueConfig.agencyCommissionPct}%):
+                  Commissioni totali agenzia ({revenueConfig.agencyCommissionPct}%):
                 </span>
                 <span
                   className="text-xl font-light tracking-wide md:text-2xl"
@@ -5002,9 +4999,9 @@ function RevenuePanel({
 
           <div className="text-right">
             <p className="text-xs font-light leading-relaxed text-text-muted">
-              Based on {formatCurrency(totalClientSpend)} in client spend
+              Calcolato su {formatCurrency(totalClientSpend)} di spesa ospiti
               <br />
-              Data for {activeProperty.refCode} — {activeProperty.name}
+              Dati per {activeProperty.refCode} — {activeProperty.name}
             </p>
           </div>
         </div>
@@ -5015,19 +5012,12 @@ function RevenuePanel({
 
 // ── Demo Data Badge ───────────────────────────────────────────────────────────
 
-/** Small pill marking figures that are illustrative rather than real. */
+/** One discreet note marking the figures on a screen as illustrative. */
 function DemoDataBadge() {
   return (
-    <span
-      className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.12em]"
-      style={{
-        borderColor: "var(--aura-border-accent, rgba(212,175,55,0.3))",
-        color: "var(--aura-accent, #D4AF37)",
-        backgroundColor: "var(--aura-accent-subtle, rgba(212,175,55,0.1))",
-      }}
-    >
-      Demo data
-    </span>
+    <p className="mt-3 text-[10px] font-light tracking-wide text-text-muted/70">
+      Simulazione dati dimostrativi
+    </p>
   );
 }
 
@@ -5062,7 +5052,7 @@ function BookingStatusBadge({ status }: { status: "approved" | "pending" }) {
             : "#6B6B6B",
         }}
       />
-      {status}
+      {isApproved ? "Approvata" : "In attesa"}
     </span>
   );
 }
@@ -5159,12 +5149,11 @@ function AgencySuppliersSection({
     <div className="rounded-2xl border border-border bg-charcoal p-6 md:p-10 lg:p-12">
       <div className="flex flex-wrap items-center gap-3">
         <h3 className="text-xl font-light tracking-wide text-text-primary md:text-2xl">
-          Suppliers
+          Fornitori
         </h3>
-        <DemoDataBadge />
       </div>
       <p className="mt-1 text-sm font-light text-text-secondary">
-        Suppliers are added and managed by your agency.
+        I fornitori sono inseriti e gestiti dalla tua agenzia.
       </p>
 
       {/* Add form */}
@@ -5172,53 +5161,53 @@ function AgencySuppliersSection({
         className="mt-6 rounded-xl border border-border p-4"
         style={{ backgroundColor: "var(--aura-surface, #0B0B0B)" }}
       >
-        <p className={requestLabelClass}>Add a supplier</p>
+        <p className={requestLabelClass}>Aggiungi un fornitore</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <div>
             <label className={requestLabelClass} htmlFor="supplier-new-name">
-              Name
+              Nome
             </label>
             <input
               id="supplier-new-name"
               value={draft.name}
               onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-              placeholder="e.g. Charter partner"
+              placeholder="es. Partner Charter"
               className={`mt-1.5 ${supplierInputClass}`}
             />
           </div>
           <div>
             <label className={requestLabelClass} htmlFor="supplier-new-service">
-              Service type
+              Tipo di servizio
             </label>
             <input
               id="supplier-new-service"
               value={draft.serviceType}
               onChange={(e) => setDraft({ ...draft, serviceType: e.target.value })}
-              placeholder="e.g. Yacht &amp; Boat Charter"
+              placeholder="es. Yacht e Charter"
               className={`mt-1.5 ${supplierInputClass}`}
             />
           </div>
           <div>
             <label className={requestLabelClass} htmlFor="supplier-new-contact">
-              Contact
+              Contatto
             </label>
             <input
               id="supplier-new-contact"
               value={draft.contact}
               onChange={(e) => setDraft({ ...draft, contact: e.target.value })}
-              placeholder="Email or phone"
+              placeholder="Email o telefono"
               className={`mt-1.5 ${supplierInputClass}`}
             />
           </div>
           <div>
             <label className={requestLabelClass} htmlFor="supplier-new-notes">
-              Notes
+              Note
             </label>
             <input
               id="supplier-new-notes"
               value={draft.notes}
               onChange={(e) => setDraft({ ...draft, notes: e.target.value })}
-              placeholder="Optional"
+              placeholder="Facoltativo"
               className={`mt-1.5 ${supplierInputClass}`}
             />
           </div>
@@ -5228,7 +5217,7 @@ function AgencySuppliersSection({
           disabled={!canAdd}
           className={`mt-4 ${supplierButtonClass} disabled:cursor-not-allowed disabled:opacity-40`}
         >
-          Add supplier
+          Aggiungi fornitore
         </button>
       </div>
 
@@ -5239,10 +5228,10 @@ function AgencySuppliersSection({
           style={{ backgroundColor: "var(--aura-surface, #0B0B0B)" }}
         >
           <p className="text-xs font-light text-text-secondary">
-            We couldn't load your suppliers. Please try again.
+            Non è stato possibile caricare i fornitori. Riprova.
           </p>
           <button onClick={onRetrySuppliers} className={supplierButtonClass}>
-            Retry
+            Riprova
           </button>
         </div>
       )}
@@ -5252,9 +5241,9 @@ function AgencySuppliersSection({
           className="mt-4 rounded-2xl border border-border px-6 py-8 text-center"
           style={{ backgroundColor: "var(--aura-surface, #0B0B0B)" }}
         >
-          <p className="text-sm font-light text-text-primary">No suppliers yet</p>
+          <p className="text-sm font-light text-text-primary">Nessun fornitore</p>
           <p className="mt-1 text-xs font-light text-text-muted">
-            Partners you add here can be assigned to a request on the Staff tab.
+            I partner che aggiungi qui possono essere assegnati alle richieste nella scheda Staff.
           </p>
         </div>
       ) : (
@@ -5275,7 +5264,7 @@ function AgencySuppliersSection({
                       className={requestLabelClass}
                       htmlFor={`supplier-edit-name-${supplier.id}`}
                     >
-                      Name
+                      Nome
                     </label>
                     <input
                       id={`supplier-edit-name-${supplier.id}`}
@@ -5289,7 +5278,7 @@ function AgencySuppliersSection({
                       className={requestLabelClass}
                       htmlFor={`supplier-edit-service-${supplier.id}`}
                     >
-                      Service type
+                      Tipo di servizio
                     </label>
                     <input
                       id={`supplier-edit-service-${supplier.id}`}
@@ -5305,7 +5294,7 @@ function AgencySuppliersSection({
                       className={requestLabelClass}
                       htmlFor={`supplier-edit-contact-${supplier.id}`}
                     >
-                      Contact
+                      Contatto
                     </label>
                     <input
                       id={`supplier-edit-contact-${supplier.id}`}
@@ -5321,7 +5310,7 @@ function AgencySuppliersSection({
                       className={requestLabelClass}
                       htmlFor={`supplier-edit-notes-${supplier.id}`}
                     >
-                      Notes
+                      Note
                     </label>
                     <input
                       id={`supplier-edit-notes-${supplier.id}`}
@@ -5337,13 +5326,13 @@ function AgencySuppliersSection({
                     disabled={!canSave}
                     className={`${supplierButtonClass} disabled:cursor-not-allowed disabled:opacity-40`}
                   >
-                    Save
+                    Salva
                   </button>
                   <button
                     onClick={() => setEditingId(null)}
                     className="cursor-pointer rounded-md border border-border px-3 py-1 text-[11px] font-medium tracking-wider text-text-secondary transition-colors duration-200 hover:text-[var(--aura-accent,#D4AF37)]"
                   >
-                    Cancel
+                    Annulla
                   </button>
                 </div>
               </div>
@@ -5371,13 +5360,13 @@ function AgencySuppliersSection({
                 </div>
                 <div className="flex shrink-0 gap-2">
                   <button onClick={() => startEdit(supplier)} className={supplierButtonClass}>
-                    Edit
+                    Modifica
                   </button>
                   <button
                     onClick={() => onDeleteSupplier(supplier.id)}
                     className="cursor-pointer rounded-md border border-border px-3 py-1 text-[11px] font-medium tracking-wider text-text-secondary transition-colors duration-200 hover:text-text-primary"
                   >
-                    Delete
+                    Elimina
                   </button>
                 </div>
               </div>
@@ -5480,11 +5469,12 @@ function AgencyPanel({
             className="text-2xl font-light tracking-wide md:text-3xl"
             style={{ color: "var(--aura-accent, #D4AF37)" }}
           >
-            Agency Operations
+            Operazioni Agenzia
           </h2>
           <p className="mt-2 font-light text-text-secondary">
-            Suppliers and recorded requests for this agency
+            Fornitori e richieste registrate per questa agenzia
           </p>
+          <DemoDataBadge />
           <div
             className="mt-6 h-px w-24"
             style={{ backgroundColor: "var(--aura-accent, #D4AF37)" }}
@@ -5507,21 +5497,20 @@ function AgencyPanel({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3">
               <h3 className="text-xl font-light tracking-wide text-text-primary md:text-2xl">
-                Requests
+                Richieste
               </h3>
-              <DemoDataBadge />
             </div>
             <button
               onClick={handleExportCsv}
               disabled={csvRows.length === 0}
               className={`${supplierButtonClass} disabled:cursor-not-allowed disabled:opacity-40`}
             >
-              Export CSV
+              Esporta CSV
             </button>
           </div>
           <p className="mt-1 text-sm font-light text-text-muted">
-            Confirmed and completed requests across every villa. Amounts are
-            recorded only — nothing is charged in the app.
+            Richieste confermate e completate di tutte le ville. Gli importi sono
+            solo registrati: nessun addebito avviene nell'app.
           </p>
         </div>
 
@@ -5531,10 +5520,10 @@ function AgencyPanel({
             style={{ backgroundColor: "var(--aura-surface, #0B0B0B)" }}
           >
             <p className="text-xs font-light text-text-secondary">
-              We couldn't load your requests. Please try again.
+              Non è stato possibile caricare le richieste. Riprova.
             </p>
             <button onClick={onRetryRequests} className={supplierButtonClass}>
-              Retry
+              Riprova
             </button>
           </div>
         )}
@@ -5545,10 +5534,10 @@ function AgencyPanel({
             style={{ backgroundColor: "var(--aura-surface, #0B0B0B)" }}
           >
             <p className="text-sm font-light text-text-primary">
-              No confirmed requests yet
+              Nessuna richiesta confermata
             </p>
             <p className="mt-1 text-xs font-light text-text-muted">
-              Requests you confirm on the Staff tab will be listed here.
+              Le richieste che confermi nella scheda Staff compariranno qui.
             </p>
           </div>
         ) : (
@@ -5557,25 +5546,25 @@ function AgencyPanel({
               <thead>
                 <tr>
                   <th className="pb-4 pl-4 text-left text-[11px] font-medium uppercase tracking-[0.12em] text-text-muted">
-                    Service
+                    Servizio
                   </th>
                   <th className="pb-4 text-left text-[11px] font-medium uppercase tracking-[0.12em] text-text-muted">
-                    Supplier
+                    Fornitore
                   </th>
                   <th className="pb-4 text-right text-[11px] font-medium uppercase tracking-[0.12em] text-text-muted">
-                    Guest price
+                    Prezzo Ospite
                   </th>
                   <th className="pb-4 text-right text-[11px] font-medium uppercase tracking-[0.12em] text-text-muted">
-                    Supplier amount
+                    Quota fornitore
                   </th>
                   <th className="pb-4 text-right text-[11px] font-medium uppercase tracking-[0.12em] text-text-muted">
-                    Agency amount
+                    Quota agenzia
                   </th>
                   <th className="pb-4 text-right text-[11px] font-medium uppercase tracking-[0.12em] text-text-muted">
-                    AURA amount
+                    Quota AURA
                   </th>
                   <th className="pb-4 pr-4 text-right text-[11px] font-medium uppercase tracking-[0.12em] text-text-muted">
-                    Status
+                    Stato
                   </th>
                 </tr>
               </thead>
@@ -5640,7 +5629,7 @@ function AgencyPanel({
                 </tr>
                 <tr className="border-t border-[var(--aura-border-accent,rgba(212,175,55,0.3))]">
                   <td className="py-3 pl-4 text-sm font-semibold tracking-wide text-text-primary">
-                    Total
+                    Totale
                   </td>
                   <td className="py-3 pr-2" />
                   <td className="py-3 pr-2 text-right text-sm font-semibold text-text-primary">
@@ -5663,7 +5652,7 @@ function AgencyPanel({
                   </td>
                   <td className="py-3 pr-4 text-right">
                     <span className="text-[11px] font-light text-text-muted">
-                      {rows.length} {rows.length === 1 ? "request" : "requests"}
+                      {rows.length} {rows.length === 1 ? "richiesta" : "richieste"}
                     </span>
                   </td>
                 </tr>

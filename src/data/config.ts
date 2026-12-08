@@ -36,49 +36,54 @@ export interface ConciergeService {
 export const conciergeServices: ConciergeService[] = [
   {
     id: "yacht",
-    title: "Yacht & Boat Charter",
-    subtitle: "Daily cruises & superyacht tenders",
-    price: "€4,500/day",
-    priceValue: 4500,
-    cta: "Request",
+    title: "Yacht e Charter",
+    subtitle: "Crociere giornaliere e tender per superyacht",
+    // "Da" = listino della villa (servicePricing.yacht.halfDay), in stile it-IT.
+    price: "Da € 1.400",
+    priceValue: 1400,
+    cta: "Richiedi",
     icon: "yacht",
   },
   {
     id: "chauffeur",
-    title: "Chauffeur & Transfers",
-    subtitle: "Airport transfers & private drivers",
-    price: "€800/day",
-    priceValue: 800,
-    cta: "Request",
+    title: "Chauffeur e Transfer",
+    subtitle: "Transfer aeroportuali e autisti privati",
+    // "Da" = transfer base + 2 passeggeri (servicePricing.transfer).
+    price: "Da € 180",
+    priceValue: 180,
+    cta: "Richiedi",
     icon: "chauffeur",
   },
   {
     id: "catering",
-    title: "Private Chef",
-    subtitle: "In-villa private chef & staff",
-    price: "Price on request",
-    priceValue: null,
-    cta: "Request",
+    title: "Chef Privato",
+    subtitle: "Chef e personale di servizio in villa",
+    // "Da" = colazione per ospite (servicePricing.chef.breakfast).
+    price: "Da € 45 / ospite",
+    priceValue: 45,
+    cta: "Richiedi",
     icon: "catering",
   },
   {
     id: "aviation",
-    title: "Private Aviation",
-    subtitle: "Global charter flights on-demand",
-    price: "Price on request",
+    title: "Aviazione Privata",
+    subtitle: "Voli charter privati su richiesta",
+    // Nessun listino fisso: ogni volo è quotato dall'agenzia.
+    price: "Su richiesta",
     priceValue: null,
-    cta: "Request",
+    cta: "Richiedi",
     icon: "aviation",
   },
   {
     // Wellness had no card of its own before the service modals; it is priced
     // from servicePricing.wellness below.
     id: "wellness",
-    title: "Wellness & Spa",
-    subtitle: "Spa treatments & personal training in villa",
-    price: "From €110",
+    title: "Wellness e Spa",
+    subtitle: "Trattamenti spa e personal training in villa",
+    // "Da" = trattamento base (servicePricing.wellness.treatments).
+    price: "Da € 110",
     priceValue: 110,
-    cta: "Request",
+    cta: "Richiedi",
     icon: "wellness",
   },
 ];
