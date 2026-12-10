@@ -601,7 +601,7 @@ function TransferForm({
       <div className="space-y-5">
         <p className="text-sm font-light leading-relaxed text-text-secondary">
           {initialMode === "helicopter"
-            ? "Questa villa non ha un servizio elicottero attivo nel listino."
+            ? "Questa villa non ha un servizio di aviazione privata attivo nel listino."
             : "Questa villa non ha veicoli con autista attivi nel listino."}{" "}
           Le altre categorie del Concierge restano disponibili.
         </p>

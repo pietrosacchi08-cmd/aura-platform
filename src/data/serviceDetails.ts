@@ -152,8 +152,8 @@ export const CHEF_MEAL_LABELS: Record<ChefMeal, string> = {
 
 /** Italian transport mode labels. */
 export const TRANSFER_MODE_LABELS: Record<TransferMode, string> = {
-  transfer: "Luxury Transfer",
-  helicopter: "Helicopter",
+  transfer: "Transfer di Lusso",
+  helicopter: "Elicottero",
 };
 
 /** The one disclaimer every estimate carries. */
